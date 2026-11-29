@@ -12,7 +12,7 @@ import { CategorySheet, FixedTemplateSheet } from '../components/CatalogSheets'
 import { NewGroupSheet } from '../components/GroupPicker'
 
 export default function Settings() {
-  const { group, userId, profile, refreshGroups } = useGroup()
+  const { group, groups, selectGroup, userId, profile, refreshGroups } = useGroup()
   const members = useMembers().data ?? []
   const cats = useCategories()
   const fixed = useFixed().data ?? []
@@ -126,14 +126,28 @@ export default function Settings() {
         <span className="small faint">{profile?.email}</span>
       </div>
 
-      <div className="section-title">Grupo</div>
+      <div className="section-title">Mis grupos</div>
+      <div className="list">
+        {groups.map((g) => (
+          <button key={g.id} className={`item ${g.id === group.id ? 'item-current' : ''}`}
+            onClick={() => selectGroup(g.id)} aria-current={g.id === group.id}>
+            <span className={`radio ${g.id === group.id ? 'on' : ''}`} />
+            <span className="grow title ellipsis">{g.name}</span>
+            {g.id === group.id && <span className="badge ok">Actual</span>}
+          </button>
+        ))}
+        <button className="item add-row" onClick={() => setNewGroup(true)}>
+          <Icon name="plus" size={18} /> Crear otro grupo
+        </button>
+      </div>
+      <p className="tiny faint" style={{ margin: '6px 4px' }}>Podés estar en varios grupos, incluso uno solo para tus finanzas personales. Tocá uno para cambiarte.</p>
+
+      <div className="section-title">Grupo actual</div>
       <div className="card stack">
         <div className="field">
           <label htmlFor="gn">Nombre del grupo</label>
           <input id="gn" className="input" value={groupName} onChange={(e) => setGroupName(e.target.value)} onBlur={saveGroupName} />
         </div>
-        <button className="btn ghost sm" style={{ alignSelf: 'flex-start' }} onClick={() => setNewGroup(true)}>+ Crear otro grupo</button>
-        <span className="tiny faint">Podés estar en varios grupos, incluso uno solo para tus finanzas personales.</span>
       </div>
 
       <div data-tour="split">

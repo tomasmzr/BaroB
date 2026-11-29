@@ -147,6 +147,12 @@ Borra suscripciones vencidas (404/410). Deploy: `supabase functions deploy notif
 - Colores: verdes = marca (tokens `--green*`); categorías con colores variados (`PALETTE`), nunca verdes.
 - Montos: el campo nunca acepta negativos; las devoluciones se marcan con su interruptor y se guardan
   en negativo.
+- Tarjetas de totales (`.stats`): un dato por renglón (etiqueta a la izquierda, monto a la derecha);
+  con tres en una fila los montos grandes desbordaban.
+- Dona de categorías: sin ingresos cargados **no muestra número central** (solo hay % sobre ingresos
+  cuando existen ingresos).
+- En Mes, las cuotas se ordenan por cuotas restantes (las que terminan antes, primero).
+- Ajustes → "Mis grupos" lista todos los grupos; el actual resaltado; tocar uno cambia de grupo.
 
 ## Flujo de trabajo
 
@@ -199,6 +205,8 @@ Commits en español, con el trailer `Co-Authored-By` que indique el sistema.
 - **Revisión 3:** devoluciones con interruptor y agrupadas aparte, modo "no dividir", monto con "$"
   y separador de miles, "+ Nueva categoría" en el formulario, "+ Agregar gasto fijo" en Fijos,
   ingresos de otra persona, historial sin "Restante" y con orden fijo.
+- **Correcciones 28/11:** totales en renglones separados (Mes y resúmenes), dona sin número si no hay
+  ingresos, cuotas ordenadas por restantes, lista de todos los grupos en Ajustes.
 
 ## Pendientes e ideas
 

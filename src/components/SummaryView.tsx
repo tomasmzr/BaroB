@@ -27,12 +27,7 @@ export function CategoryPie({ summary, currency, showRemaining = true }: { summa
           </PieChart>
         </ResponsiveContainer>
         <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>
-          {summary.total_income <= 0 ? (
-            <>
-              <span className="small muted">Gastado</span>
-              <b style={{ fontSize: 20 }}>{money(summary.total_expenses, currency)}</b>
-            </>
-          ) : over ? (
+          {summary.total_income <= 0 ? null : over ? (
             <>
               <span className="small over-text">Excedido</span>
               <b className="over-text" style={{ fontSize: 22 }}>+{pct(-summary.savings, summary.total_income)}</b>
@@ -189,7 +184,7 @@ export default function SummaryView({ summary, currency, history = false }: { su
   return (
     <>
       <div className="card">
-        <div className="stats" style={{ marginTop: 0 }}>
+        <div className="stats stats-first" style={{ marginTop: 0 }}>
           <div className="stat"><div className="label">Ingresos</div><div className="value">{money(summary.total_income, currency)}</div></div>
           <div className="stat"><div className="label">Gastos</div><div className="value">{money(summary.total_expenses, currency)}</div></div>
           {history

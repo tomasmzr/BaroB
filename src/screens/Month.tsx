@@ -167,7 +167,10 @@ export default function Month() {
         <>
           <div className="section-title">En cuotas</div>
           <div className="list">
-            {plans.data!.map((p) => {
+            {/* primero los que terminan antes */}
+            {[...plans.data!].sort((a, b) =>
+              (a.installments_total - a.installments_paid) - (b.installments_total - b.installments_paid)
+              || a.description.localeCompare(b.description, 'es')).map((p) => {
               const n = p.installments_paid + 1
               const cat = p.category_id ? byId.get(p.category_id) : undefined
               return (
