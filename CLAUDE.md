@@ -153,6 +153,8 @@ Borra suscripciones vencidas (404/410). Deploy: `supabase functions deploy notif
   cuando existen ingresos).
 - En Mes, las cuotas se ordenan por cuotas restantes (las que terminan antes, primero).
 - Ajustes → "Mis grupos" lista todos los grupos; el actual resaltado; tocar uno cambia de grupo.
+- Al completar un gasto fijo se muestra chiquito el último valor cargado en un mes cerrado
+  (`useLastFixedAmounts` en `data.ts`); tocarlo copia el monto al campo.
 
 ## Flujo de trabajo
 
@@ -207,6 +209,7 @@ Commits en español, con el trailer `Co-Authored-By` que indique el sistema.
   ingresos de otra persona, historial sin "Restante" y con orden fijo.
 - **Correcciones 28/11:** totales en renglones separados (Mes y resúmenes), dona sin número si no hay
   ingresos, cuotas ordenadas por restantes, lista de todos los grupos en Ajustes.
+- **8/12:** referencia del valor del mes anterior al completar un gasto fijo.
 
 ## Pendientes e ideas
 

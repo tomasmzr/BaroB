@@ -1,11 +1,11 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { FixedTemplateSheet } from '../components/CatalogSheets'
 import { AmountInput, Icon, Money, PayerChips, Sheet, Spinner, useToast } from '../components/ui'
-import { amountToInput, money, parseAmount, todayISO } from '../lib/format'
+import { amountToInput, money, parseAmount, periodName, todayISO } from '../lib/format'
 import { notify } from '../lib/push'
 import { errorText, supabase } from '../lib/supabase'
 import type { Expense, FixedExpense } from '../lib/types'
-import { useCategories, useExpenses, useFixed, useInvalidate, useMembers, useNames, useOpenPeriod } from '../state/data'
+import { useCategories, useExpenses, useFixed, useInvalidate, useLastFixedAmounts, useMembers, useNames, useOpenPeriod } from '../state/data'
 import { useGroup } from '../state/session'
 
 export default function Fixed() {
@@ -127,6 +127,8 @@ function FixedSheet({ fixed, existing, periodId, onClose }: {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
   const amount = parseAmount(amountText)
+  const last = useLastFixedAmounts(periodId).data?.get(fixed.id)
+  const { name } = useNames()
 
   async function save(e: FormEvent) {
     e.preventDefault()
@@ -168,7 +170,14 @@ function FixedSheet({ fixed, existing, periodId, onClose }: {
   return (
     <Sheet open onClose={onClose} title={fixed.description}>
       <form className="stack" onSubmit={save} style={{ gap: 18 }}>
-        <AmountInput value={amountText} onChange={setAmountText} autoFocus />
+        <div>
+          <AmountInput value={amountText} onChange={setAmountText} autoFocus />
+          {last && (
+            <button type="button" className="last-hint" onClick={() => setAmountText(amountToInput(last.amount))}>
+              {periodName(last.month)}: {money(last.amount, group.currency)} · pagó {name(last.paid_by, { me: true })}
+            </button>
+          )}
+        </div>
         <div className="field">
           <span className="label">Pagó</span>
           <PayerChips members={members} value={payer} onChange={setPayer} meId={userId} />

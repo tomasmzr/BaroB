@@ -164,6 +164,31 @@ export function useBlockers(periodId: string | undefined) {
   })
 }
 
+/** Último valor cargado de cada gasto fijo en un mes ya cerrado (para mostrarlo como referencia). */
+export function useLastFixedAmounts(openPeriodId: string | undefined) {
+  const { group } = useGroup()
+  return useQuery({
+    queryKey: [group.id, 'last-fixed', openPeriodId],
+    enabled: !!openPeriodId,
+    queryFn: group.id === DEMO_ID ? async () => new Map<string, LastFixed>() : async () => {
+      const data = await rows<{ fixed_expense_id: string; amount: number; paid_by: string; periods: { month: string } }[]>(
+        supabase.from('expenses').select('fixed_expense_id, amount, paid_by, periods!inner(month, closed_at)')
+          .eq('group_id', group.id).not('fixed_expense_id', 'is', null).neq('period_id', openPeriodId!)
+          .not('periods.closed_at', 'is', null).order('created_at', { ascending: false }).limit(300),
+      )
+      const last = new Map<string, LastFixed>()
+      for (const r of data) {
+        const cur = last.get(r.fixed_expense_id)
+        if (!cur || r.periods.month > cur.month) {
+          last.set(r.fixed_expense_id, { amount: Number(r.amount), paid_by: r.paid_by, month: r.periods.month })
+        }
+      }
+      return last
+    },
+  })
+}
+export interface LastFixed { amount: number; paid_by: string; month: string }
+
 export function useHistory() {
   const { group, userId } = useGroup()
   return useQuery({
