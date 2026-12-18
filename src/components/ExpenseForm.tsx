@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom'
 import { useMemo, useRef, useState, type FormEvent } from 'react'
 import { amountToInput, installmentAmount, money, parseAmount, todayISO } from '../lib/format'
 import { notify } from '../lib/push'
@@ -6,10 +7,19 @@ import type { Expense, InstallmentPlan } from '../lib/types'
 import { useCategories, useInvalidate, useMembers, useOpenPeriod, useRecentDescriptions } from '../state/data'
 import { useGroup } from '../state/session'
 import { CategorySheet } from './CatalogSheets'
-import { AmountInput, CategoryChips, PayerChips, Stepper, Switch, useToast } from './ui'
+import { AmountInput, CategoryChips, Icon, PayerChips, Stepper, Switch, useToast } from './ui'
+
+/** Datos para precargar "Nuevo gasto" al repetir uno existente. */
+export interface Prefill {
+  amount: number
+  description: string
+  category_id: string | null
+  refund?: boolean
+  installments?: number
+}
 
 type Props =
-  | { mode: 'add'; onDone: () => void }
+  | { mode: 'add'; onDone: () => void; prefill?: Prefill }
   | { mode: 'edit-expense'; expense: Expense; onDone: () => void }
   | { mode: 'edit-plan'; plan: InstallmentPlan; onDone: () => void }
 
@@ -25,19 +35,21 @@ export default function ExpenseForm(props: Props) {
 
   const exp = props.mode === 'edit-expense' ? props.expense : null
   const plan = props.mode === 'edit-plan' ? props.plan : null
+  const pre = props.mode === 'add' ? props.prefill : undefined
+  const nav = useNavigate()
 
   const [amountText, setAmountText] = useState(
-    exp ? amountToInput(exp.amount) : plan ? amountToInput(plan.total_amount) : '',
+    exp ? amountToInput(exp.amount) : plan ? amountToInput(plan.total_amount) : pre ? amountToInput(pre.amount) : '',
   )
   // Devolución / reintegro: se guarda como monto negativo y resta en su categoría.
-  const [isRefund, setIsRefund] = useState(!!exp && exp.amount < 0)
+  const [isRefund, setIsRefund] = useState((!!exp && exp.amount < 0) || !!pre?.refund)
   const [newCat, setNewCat] = useState(false)
-  const [description, setDescription] = useState(exp?.description ?? plan?.description ?? '')
-  const [categoryId, setCategoryId] = useState<string | null>(exp?.category_id ?? plan?.category_id ?? null)
+  const [description, setDescription] = useState(exp?.description ?? plan?.description ?? pre?.description ?? '')
+  const [categoryId, setCategoryId] = useState<string | null>(exp?.category_id ?? plan?.category_id ?? pre?.category_id ?? null)
   const [payer, setPayer] = useState(exp?.paid_by ?? plan?.paid_by ?? userId)
   const [date, setDate] = useState(exp?.spent_at ?? plan?.spent_at ?? todayISO())
-  const [inInstallments, setInInstallments] = useState(!!plan)
-  const [count, setCount] = useState(plan?.installments_total ?? 3)
+  const [inInstallments, setInInstallments] = useState(!!plan || (pre?.installments ?? 0) > 1)
+  const [count, setCount] = useState(plan?.installments_total ?? pre?.installments ?? 3)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
   const [focusDesc, setFocusDesc] = useState(false)
@@ -233,6 +245,17 @@ export default function ExpenseForm(props: Props) {
       <button className="btn primary block" disabled={!canSave} style={{ height: 54, fontSize: 17 }}>
         {busy ? 'Guardando…' : props.mode === 'add' ? 'Guardar' : 'Guardar cambios'}
       </button>
+      {props.mode !== 'add' && !isFixed && (
+        <button type="button" className="btn block" disabled={busy} onClick={() => {
+          // Lleva a "Nuevo gasto" con valor, descripción y categoría ya completos (fecha de hoy, pagó: vos).
+          const prefill: Prefill = exp
+            ? { amount: Math.abs(exp.amount), description: exp.description, category_id: exp.category_id, refund: exp.amount < 0 }
+            : { amount: plan!.total_amount, description: plan!.description, category_id: plan!.category_id, installments: plan!.installments_total }
+          nav('/add', { state: { prefill } })
+        }}>
+          <Icon name="repeat" size={20} /> Repetir
+        </button>
+      )}
       {props.mode !== 'add' && !isFixed && (
         <button type="button" className="btn ghost danger block" onClick={remove} disabled={busy}>Eliminar</button>
       )}
